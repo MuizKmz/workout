@@ -28,6 +28,22 @@ const migrations: string[] = [
   );
   CREATE INDEX idx_set_logs_exercise ON set_logs(exercise_id, logged_at);
   `,
+  // v2: settings (key/value), per-exercise progress (ladder + next target), daily check-in.
+  `
+  CREATE TABLE settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
+  CREATE TABLE exercise_progress (
+    exercise_id TEXT PRIMARY KEY,
+    rung        INTEGER NOT NULL DEFAULT 0,  -- index into the progression ladder
+    next_weight REAL,                        -- target for next time
+    note        TEXT,                        -- coaching note for next time
+    updated_by  INTEGER NOT NULL DEFAULT 0   -- session id that last changed it
+  );
+  ALTER TABLE sessions ADD COLUMN energy INTEGER;
+  ALTER TABLE sessions ADD COLUMN slept_well INTEGER;
+  `,
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

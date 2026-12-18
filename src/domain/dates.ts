@@ -14,3 +14,16 @@ export function weekDates(d: Date): Date[] {
     (_, i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i),
   );
 }
+
+/** "YYYY-MM-DD" → local midnight Date (new Date("YYYY-MM-DD") would be UTC). */
+export function parseKey(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Minutes since local midnight. */
+export const minutesOfDay = (d: Date) => d.getHours() * 60 + d.getMinutes();
+
+export function addDays(d: Date, n: number): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}

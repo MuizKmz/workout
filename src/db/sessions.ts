@@ -17,14 +17,18 @@ export async function startSession(
   date: string,
   workoutId: WorkoutId,
   mode: SessionMode,
+  checkIn: { energy: number; sleptWell: boolean },
 ): Promise<number> {
   // `?` placeholders keep values separate from the SQL text (no injection, no quoting bugs).
   const res = await db.runAsync(
-    'INSERT INTO sessions (date, workout_id, mode, started_at) VALUES (?, ?, ?, ?)',
+    `INSERT INTO sessions (date, workout_id, mode, started_at, energy, slept_well)
+     VALUES (?, ?, ?, ?, ?, ?)`,
     date,
     workoutId,
     mode,
     Date.now(),
+    checkIn.energy,
+    checkIn.sleptWell ? 1 : 0,
   );
   return res.lastInsertRowId;
 }
@@ -95,30 +99,12 @@ export async function setsForSession(db: SQLiteDatabase, sessionId: number): Pro
 }
 
 /** The most recent set ever logged for an exercise, to pre-fill weight and reps. */
-export async function lastSetFor(db: SQLiteDatabase, exerciseId: string): Promise<SetLogRow | null> {
+export async function lastSetFor(
+  db: SQLiteDatabase,
+  exerciseId: string,
+): Promise<SetLogRow | null> {
   return db.getFirstAsync<SetLogRow>(
     'SELECT * FROM set_logs WHERE exercise_id = ? ORDER BY logged_at DESC LIMIT 1',
     exerciseId,
-  );
-}
-
-/** All sets of an exercise from the last finished session before this one. */
-export async function previousSetsFor(
-  db: SQLiteDatabase,
-  exerciseId: string,
-  beforeSessionId: number,
-): Promise<SetLogRow[]> {
-  return db.getAllAsync<SetLogRow>(
-    `SELECT l.* FROM set_logs l
-     WHERE l.exercise_id = ? AND l.session_id = (
-       SELECT s.id FROM sessions s
-       JOIN set_logs x ON x.session_id = s.id
-       WHERE x.exercise_id = ? AND s.id < ? AND s.finished_at IS NOT NULL
-       ORDER BY s.id DESC LIMIT 1
-     )
-     ORDER BY l.set_number`,
-    exerciseId,
-    exerciseId,
-    beforeSessionId,
   );
 }

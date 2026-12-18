@@ -1,29 +1,27 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { modeLabels } from '../domain/sessionMode';
-import type { SessionMode } from '../domain/types';
 import { colors } from '../theme/colors';
 
-const MODES: SessionMode[] = ['full', 'short', 'express'];
+type Props<T> = {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+};
 
-type Props = { value: SessionMode; onChange: (m: SessionMode) => void };
-
-/** Full / Short / Express selector. A controlled component: the parent owns the state. */
-export function ModePicker({ value, onChange }: Props) {
+/** A row of pick-one chips (energy, time, yes/no). The parent owns the value. */
+export function Chips<T extends string | number | boolean>({ options, value, onChange }: Props<T>) {
   return (
     <View style={styles.row}>
-      {MODES.map((m) => {
-        const active = m === value;
+      {options.map((o) => {
+        const active = o.value === value;
         return (
           <Pressable
-            key={m}
-            onPress={() => onChange(m)}
+            key={String(o.value)}
+            onPress={() => onChange(o.value)}
             style={[styles.chip, active && styles.chipActive]}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
           >
-            <Text style={[styles.label, active && styles.labelActive]}>
-              {modeLabels[m].label} · {modeLabels[m].minutes}m
-            </Text>
+            <Text style={[styles.label, active && styles.labelActive]}>{o.label}</Text>
           </Pressable>
         );
       })}

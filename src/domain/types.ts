@@ -8,6 +8,12 @@ export type Exercise = {
   name: string;
   /** One short coaching cue, read mid-set. */
   cue: string;
+  setup: string;
+  mistake: string;
+  /** Heaviest load possible with your gear: 20 kg per dumbbell, 40 kg as a barbell. */
+  maxKg: number;
+  /** No external weight: progress by reps and the ladder only. */
+  bodyweight?: boolean;
 };
 
 /** One exercise inside a workout, with its prescription. */

@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -9,11 +8,13 @@ import { Countdown } from '../components/Countdown';
 import { Stepper } from '../components/Stepper';
 import { exercises } from '../data/exercises';
 import { workouts } from '../data/workouts';
-import { finishSession, lastSetFor, logSet } from '../db/sessions';
+import { finishSession, lastSetFor, logSet, setsForSession } from '../db/sessions';
+import { getProgress, type Progress } from '../db/settings';
+import { LADDER } from '../domain/ladder';
 import { buildSession } from '../domain/sessionMode';
 import { buildSteps, type Step } from '../domain/steps';
 import type { SessionMode, WorkoutId } from '../domain/types';
-import { useBeeps } from '../feedback/useBeeps';
+import { useFeedback } from '../feedback/useFeedback';
 import { colors, space } from '../theme/colors';
 
 const RIR_OPTIONS = [0, 1, 2, 3, 4];
@@ -21,21 +22,37 @@ const RIR_OPTIONS = [0, 1, 2, 3, 4];
 export default function PlayerScreen() {
   useKeepAwake(); // screen stays on during the workout only; released when you leave
   const db = useSQLiteContext();
-  const beeps = useBeeps();
+  const fx = useFeedback();
   const params = useLocalSearchParams<{
     sessionId: string;
     workoutId: WorkoutId;
     mode: SessionMode;
+    week: string;
+    lowEnergy: string;
   }>();
   const sessionId = Number(params.sessionId);
   const workout = workouts[params.workoutId];
+  const week = Number(params.week) || 3;
+  const lowEnergy = params.lowEnergy === '1';
+  const deload = week === 5;
 
   const steps = useMemo(
-    () => buildSteps(buildSession(workout, params.mode)),
-    [workout, params.mode],
+    () => buildSteps(buildSession(workout, params.mode, { week, lowEnergy })),
+    [workout, params.mode, week, lowEnergy],
   );
   const [index, setIndex] = useState(0);
   const step: Step | undefined = steps[index];
+
+  // Today's target per exercise, saved by the last summary (ladder rung, weight, note).
+  const [targets, setTargets] = useState<Record<string, Progress> | null>(null);
+  useEffect(() => {
+    (async () => {
+      const out: Record<string, Progress> = {};
+      for (const item of workout.items)
+        out[item.exerciseId] = await getProgress(db, item.exerciseId);
+      setTargets(out);
+    })();
+  }, [db, workout]);
 
   // Timer state for timed steps (warm-up, rest, holds, cool-down).
   const [endsAt, setEndsAt] = useState(0);
@@ -53,17 +70,33 @@ export default function PlayerScreen() {
   useEffect(() => {
     if (!step) return;
     setPausedLeft(null);
-    if (step.kind === 'set') {
-      lastSetFor(db, step.item.exerciseId).then((last) => {
-        setWeight(last?.weight_kg ?? 0);
-        setReps(last?.reps ?? 10);
-        setRir(2);
-      });
-    } else {
+    if (step.kind !== 'set') {
       setEndsAt(Date.now() + step.seconds * 1000);
       setTimerStep(index);
+      return;
     }
-  }, [index, step, db]);
+    if (!targets) return;
+    const id = step.item.exerciseId;
+    let alive = true;
+    (async () => {
+      // Later sets copy your previous set today; the first set uses the saved target.
+      const today = (await setsForSession(db, sessionId)).filter((s) => s.exercise_id === id);
+      const prev = today[today.length - 1] ?? (await lastSetFor(db, id));
+      let w = prev?.weight_kg ?? 0;
+      if (today.length === 0) {
+        const t = targets[id];
+        if (t?.nextWeight != null) w = t.nextWeight;
+        if (deload) w = Math.round(w * 0.6);
+      }
+      if (!alive) return;
+      setWeight(w);
+      setReps(prev?.reps ?? 10);
+      setRir(2);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [index, step, db, sessionId, targets, deload]);
 
   // Android back button: ask before leaving a workout.
   useEffect(() => {
@@ -88,7 +121,7 @@ export default function PlayerScreen() {
 
   function next() {
     if (index + 1 >= steps.length) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      fx.success();
       finish();
     } else {
       setIndex(index + 1);
@@ -97,25 +130,26 @@ export default function PlayerScreen() {
 
   async function onLogSet() {
     if (!step || step.kind !== 'set') return;
+    const ex = exercises[step.item.exerciseId];
     await logSet(db, {
       sessionId,
-      exerciseId: step.item.exerciseId,
+      exerciseId: ex.id,
       setNumber: step.setNumber,
-      weightKg: weight,
+      weightKg: ex.bodyweight ? null : weight,
       reps,
       rir,
     });
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    fx.light();
     next();
   }
 
   function onTick(s: number) {
-    if (s >= 1 && s <= 3) beeps.tick();
+    if (s >= 1 && s <= 3) fx.tick();
   }
 
   function onTimerDone() {
-    beeps.go();
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    fx.go();
+    fx.medium();
     next();
   }
 
@@ -129,9 +163,8 @@ export default function PlayerScreen() {
   }
 
   if (!step) return null;
-
-  const done = index;
-  const progress = done / steps.length;
+  const progress = index / steps.length;
+  const setEx = step.kind === 'set' ? exercises[step.item.exerciseId] : null;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -149,7 +182,11 @@ export default function PlayerScreen() {
       </View>
 
       <View style={styles.body}>
-        <StepHeader step={step} />
+        <StepHeader
+          step={step}
+          target={step.kind === 'set' ? targets?.[step.item.exerciseId] : undefined}
+          deload={deload}
+        />
 
         {isTimed ? (
           <View style={styles.timerBlock}>
@@ -181,33 +218,37 @@ export default function PlayerScreen() {
             </View>
           </View>
         ) : (
-          <View style={styles.logBlock}>
-            <View style={styles.steppers}>
-              <Stepper
-                label="Weight"
-                unit="kg"
-                value={weight}
-                step={1}
-                max={20}
-                onChange={setWeight}
-              />
-              <Stepper label="Reps" value={reps} step={1} max={50} onChange={setReps} />
+          setEx && (
+            <View style={styles.logBlock}>
+              <View style={styles.steppers}>
+                {!setEx.bodyweight && (
+                  <Stepper
+                    label="Weight"
+                    unit="kg"
+                    value={weight}
+                    step={1}
+                    max={setEx.maxKg}
+                    onChange={setWeight}
+                  />
+                )}
+                <Stepper label="Reps" value={reps} step={1} max={60} onChange={setReps} />
+              </View>
+              <Text style={styles.rirLabel}>Reps left in the tank</Text>
+              <View style={styles.rirRow}>
+                {RIR_OPTIONS.map((r) => (
+                  <Pressable
+                    key={r}
+                    onPress={() => setRir(r)}
+                    style={[styles.rirChip, rir === r && styles.rirChipActive]}
+                  >
+                    <Text style={[styles.rirText, rir === r && styles.rirTextActive]}>
+                      {r === 4 ? '4+' : r}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
-            <Text style={styles.rirLabel}>Reps left in the tank</Text>
-            <View style={styles.rirRow}>
-              {RIR_OPTIONS.map((r) => (
-                <Pressable
-                  key={r}
-                  onPress={() => setRir(r)}
-                  style={[styles.rirChip, rir === r && styles.rirChipActive]}
-                >
-                  <Text style={[styles.rirText, rir === r && styles.rirTextActive]}>
-                    {r === 4 ? '4+' : r}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
+          )
         )}
       </View>
 
@@ -225,14 +266,14 @@ export default function PlayerScreen() {
 }
 
 /** Title, cue and target for the current step. */
-function StepHeader({ step }: { step: Step }) {
+function StepHeader({ step, target, deload }: { step: Step; target?: Progress; deload: boolean }) {
   switch (step.kind) {
     case 'warmup':
       return (
         <Header
           kicker="Warm-up"
           title="Get warm"
-          sub="Arm circles, hip hinges, bodyweight squats, light first set."
+          sub="Arm circles, hip hinges, bodyweight squats, then a light first set."
         />
       );
     case 'cooldown':
@@ -259,11 +300,18 @@ function StepHeader({ step }: { step: Step }) {
     }
     case 'set': {
       const ex = exercises[step.item.exerciseId];
+      const rung = target?.rung ?? 0;
+      const level = rung > 0 ? ` · ${LADDER[rung]}` : '';
+      const coach = deload
+        ? 'Deload: light and smooth.'
+        : step.setNumber === 1
+          ? (target?.note ?? 'Find a weight that leaves 3 reps in the tank.')
+          : null;
       return (
         <Header
-          kicker={`Set ${step.setNumber} of ${step.totalSets} · ${step.item.target}`}
+          kicker={`Set ${step.setNumber} of ${step.totalSets} · ${step.item.target}${level}`}
           title={ex.name}
-          sub={ex.cue}
+          sub={coach ? `${ex.cue}\n${coach}` : ex.cue}
         />
       );
     }

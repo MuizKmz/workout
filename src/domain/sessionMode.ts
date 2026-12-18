@@ -1,3 +1,4 @@
+import { setsForWeek } from './block';
 import type { Prescription, SessionMode, Workout } from './types';
 
 export const modeLabels: Record<SessionMode, { label: string; minutes: number }> = {
@@ -17,11 +18,27 @@ const byPriority = (a: Prescription, b: Prescription) =>
   (a.mainPriority ?? 99) - (b.mainPriority ?? 99);
 
 /**
- * Turns a Full workout into the chosen length.
+ * Turns a Full workout into the chosen length, for this week of the block.
  * Rule from the plan: accessories go first, main lifts are never cut,
  * and the warm-up shrinks but never hits zero.
  */
-export function buildSession(workout: Workout, mode: SessionMode): SessionPlan {
+export function buildSession(
+  workout: Workout,
+  mode: SessionMode,
+  opts: { week?: number; lowEnergy?: boolean } = {},
+): SessionPlan {
+  const plan = trim(workout, mode);
+  // Block week sets the volume; a low-energy check-in drops one more set (never below 1).
+  const items = plan.items.map((p) => {
+    if (p.workSec) return p; // mobility holds don't change
+    let sets = setsForWeek(p.sets, opts.week ?? 3);
+    if (opts.lowEnergy) sets = Math.max(1, sets - 1);
+    return { ...p, sets };
+  });
+  return { ...plan, items };
+}
+
+function trim(workout: Workout, mode: SessionMode): SessionPlan {
   if (mode === 'full') {
     return { warmupMin: workout.warmupMin, cooldownMin: workout.cooldownMin, items: workout.items };
   }
