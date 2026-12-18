@@ -216,6 +216,8 @@ export default function TodayScreen() {
           )}
         </View>
       </ScrollView>
+      {/* Keeps the clock and icons readable once the poster scrolls away. */}
+      <View style={[styles.statusShade, { height: insets.top }]} />
     </View>
   );
 }
@@ -252,6 +254,13 @@ function CheckTile({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingBottom: space.xl },
+  statusShade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+  },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   date: { color: '#C8D4D9', fontSize: 14 },
   title: { color: colors.textPrimary, fontSize: 52, lineHeight: 60, ...display },
