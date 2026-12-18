@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,7 +7,7 @@ import { ModePicker } from '../components/ModePicker';
 import { WeekDots } from '../components/WeekDots';
 import { exercises } from '../data/exercises';
 import { weekPlan, workouts } from '../data/workouts';
-import { finishSession, sessionsBetween, startSession } from '../db/sessions';
+import { sessionsBetween, startSession } from '../db/sessions';
 import { toDateKey, weekDates } from '../domain/dates';
 import { buildSession } from '../domain/sessionMode';
 import type { SessionMode } from '../domain/types';
@@ -43,13 +43,14 @@ export default function TodayScreen() {
 
   const doneToday = doneDates.has(todayKey);
 
-  // Temporary: the workout player comes in step 2. For now this logs the
-  // session as done so you can see SQLite and the week dots working.
-  async function markDone() {
+  // Creates the session row, then opens the player for it.
+  async function start() {
     if (!workout) return;
     const id = await startSession(db, todayKey, workout.id, mode);
-    await finishSession(db, id);
-    loadWeek();
+    router.push({
+      pathname: '/player',
+      params: { sessionId: String(id), workoutId: workout.id, mode },
+    });
   }
 
   return (
@@ -94,14 +95,10 @@ export default function TodayScreen() {
             </View>
 
             <Pressable
-              onPress={markDone}
-              disabled={doneToday}
-              style={({ pressed }) => [
-                styles.button,
-                (pressed || doneToday) && { opacity: 0.6 },
-              ]}
+              onPress={start}
+              style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]}
             >
-              <Text style={styles.buttonText}>{doneToday ? 'Done today' : 'Mark as done'}</Text>
+              <Text style={styles.buttonText}>{doneToday ? 'Done today · go again' : 'Start workout'}</Text>
             </Pressable>
           </>
         ) : (

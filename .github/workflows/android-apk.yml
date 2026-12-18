@@ -1,0 +1,64 @@
+# Builds an installable APK on every push to main and attaches it to a GitHub Release.
+# Download on your phone: https://github.com/MuizKmz/workout/releases/latest/download/workout.apk
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Generate the native Android project
+        run: npx expo prebuild --platform android --no-install
+        env:
+          EXPO_OFFLINE: 1
+
+      # A fixed signing key, so each new APK installs as an update over the old one.
+      - name: Use the shared signing key and bump the version code
+        run: |
+          cp credentials/debug.keystore android/app/debug.keystore
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" android/app/build.gradle
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ github.event.head_commit.message || 'Manual build' }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk workout.apk
+          gh release create "build-${{ github.run_number }}" workout.apk \
+            --title "Build ${{ github.run_number }}" \
+            --notes "$NOTES" \
+            --latest

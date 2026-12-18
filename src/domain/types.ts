@@ -17,6 +17,8 @@ export type Prescription = {
   /** e.g. "8–12", "10 each leg", "30 s each side" */
   target: string;
   restSec: number;
+  /** Timed work (mobility holds): the app counts this down instead of asking for reps. */
+  workSec?: number;
   /**
    * Main lifts are never cut. Lower numbers matter more:
    * Express keeps the two lowest, Short keeps every main lift.

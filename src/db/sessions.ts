@@ -71,3 +71,54 @@ export async function logSet(
     Date.now(),
   );
 }
+
+export type SetLogRow = {
+  id: number;
+  session_id: number;
+  exercise_id: string;
+  set_number: number;
+  weight_kg: number | null;
+  reps: number | null;
+  rir: number | null;
+  logged_at: number;
+};
+
+export async function getSession(db: SQLiteDatabase, id: number): Promise<SessionRow | null> {
+  return db.getFirstAsync<SessionRow>('SELECT * FROM sessions WHERE id = ?', id);
+}
+
+export async function setsForSession(db: SQLiteDatabase, sessionId: number): Promise<SetLogRow[]> {
+  return db.getAllAsync<SetLogRow>(
+    'SELECT * FROM set_logs WHERE session_id = ? ORDER BY logged_at',
+    sessionId,
+  );
+}
+
+/** The most recent set ever logged for an exercise, to pre-fill weight and reps. */
+export async function lastSetFor(db: SQLiteDatabase, exerciseId: string): Promise<SetLogRow | null> {
+  return db.getFirstAsync<SetLogRow>(
+    'SELECT * FROM set_logs WHERE exercise_id = ? ORDER BY logged_at DESC LIMIT 1',
+    exerciseId,
+  );
+}
+
+/** All sets of an exercise from the last finished session before this one. */
+export async function previousSetsFor(
+  db: SQLiteDatabase,
+  exerciseId: string,
+  beforeSessionId: number,
+): Promise<SetLogRow[]> {
+  return db.getAllAsync<SetLogRow>(
+    `SELECT l.* FROM set_logs l
+     WHERE l.exercise_id = ? AND l.session_id = (
+       SELECT s.id FROM sessions s
+       JOIN set_logs x ON x.session_id = s.id
+       WHERE x.exercise_id = ? AND s.id < ? AND s.finished_at IS NOT NULL
+       ORDER BY s.id DESC LIMIT 1
+     )
+     ORDER BY l.set_number`,
+    exerciseId,
+    exerciseId,
+    beforeSessionId,
+  );
+}
