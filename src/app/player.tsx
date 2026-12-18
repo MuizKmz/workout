@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Countdown } from '../components/Countdown';
+import { ExerciseDemo } from '../components/ExerciseDemo';
 import { Stepper } from '../components/Stepper';
 import { exercises } from '../data/exercises';
 import { workouts } from '../data/workouts';
@@ -170,6 +171,13 @@ export default function PlayerScreen() {
   if (!step) return null;
   const progress = index / steps.length;
   const setEx = step.kind === 'set' ? exercises[step.item.exerciseId] : null;
+  // During rest, preview the next exercise so you can get set up.
+  const demoId =
+    step.kind === 'set' || step.kind === 'timed'
+      ? step.item.exerciseId
+      : step.kind === 'rest'
+        ? step.next.exerciseId
+        : null;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -187,6 +195,7 @@ export default function PlayerScreen() {
       </View>
 
       <View style={styles.body}>
+        {demoId && <ExerciseDemo key={demoId} exerciseId={demoId} height={step.kind === 'rest' ? 150 : 180} />}
         <StepHeader
           step={step}
           target={step.kind === 'set' ? targets?.[step.item.exerciseId] : undefined}
@@ -347,7 +356,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   progressFill: { height: 4, backgroundColor: colors.accent },
-  body: { flex: 1, justifyContent: 'center', gap: space.xl },
+  body: { flex: 1, justifyContent: 'center', gap: space.lg },
   header: { gap: space.sm, alignItems: 'center' },
   kicker: { color: colors.accent, fontSize: 14, fontWeight: '700' },
   title: { color: colors.textPrimary, fontSize: 30, ...display, textAlign: 'center' },

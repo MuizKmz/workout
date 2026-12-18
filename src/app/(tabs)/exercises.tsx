@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { demos } from '../../data/demos';
 import { exercises } from '../../data/exercises';
 import { workouts } from '../../data/workouts';
 import type { WorkoutId } from '../../domain/types';
@@ -14,6 +15,16 @@ export default function ExercisesScreen() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Exercises</Text>
+        <Pressable
+          onPress={() => router.push('/plans')}
+          style={({ pressed }) => [styles.plans, pressed && { opacity: 0.7 }]}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={styles.plansTitle}>Your plans</Text>
+            <Text style={styles.plansSub}>5 workouts across the week</Text>
+          </View>
+          <Text style={styles.plansChevron}>›</Text>
+        </Pressable>
         {ORDER.map((wid) => (
           <View key={wid} style={styles.group}>
             <Text style={styles.groupTitle}>{workouts[wid].name}</Text>
@@ -32,6 +43,11 @@ export default function ExercisesScreen() {
                       pressed && { opacity: 0.6 },
                     ]}
                   >
+                    {demos[ex.id] ? (
+                      <Image source={demos[ex.id]?.[1]} style={styles.thumb} />
+                    ) : (
+                      <View style={[styles.thumb, styles.thumbEmpty]} />
+                    )}
                     <View style={styles.rowText}>
                       <Text style={styles.name}>{ex.name}</Text>
                       <Text style={styles.cue}>{ex.cue}</Text>
@@ -61,4 +77,18 @@ const styles = StyleSheet.create({
   name: { color: colors.textPrimary, fontSize: 16, fontWeight: '600' },
   cue: { color: colors.textSecondary, fontSize: 13 },
   chevron: { color: colors.textSecondary, fontSize: 22 },
+  thumb: { width: 56, height: 40, borderRadius: 10, backgroundColor: colors.surfaceHigh },
+  thumbEmpty: { borderWidth: 1, borderColor: colors.outline },
+  plans: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: space.md,
+    borderRadius: 20,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accent,
+  },
+  plansTitle: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
+  plansSub: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
+  plansChevron: { color: colors.accent, fontSize: 26 },
 });

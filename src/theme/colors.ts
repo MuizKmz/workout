@@ -7,9 +7,10 @@ export const colors = {
   textPrimary: '#F2F2F2',
   textSecondary: '#9A9A9A',
   accent: '#3DD9FF',
+  accentSoft: 'rgba(61, 217, 255, 0.12)',
   violet: '#7B61FF',
   onAccent: '#001820',
-  // Glass: white 6% fill, white 10% border (bottom bar only).
+  // Glass: white 6% fill, white 10% border.
   glassFill: 'rgba(255, 255, 255, 0.06)',
   glassBorder: 'rgba(255, 255, 255, 0.10)',
   success: '#4ADE80',
