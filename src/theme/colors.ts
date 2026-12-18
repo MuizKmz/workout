@@ -9,6 +9,9 @@ export const colors = {
   accent: '#3DD9FF',
   violet: '#7B61FF',
   onAccent: '#001820',
+  // Glass: white 6% fill, white 10% border (bottom bar only).
+  glassFill: 'rgba(255, 255, 255, 0.06)',
+  glassBorder: 'rgba(255, 255, 255, 0.10)',
   success: '#4ADE80',
   warning: '#FBBF24',
   error: '#F87171',
