@@ -32,4 +32,26 @@ export const demos: Partial<Record<string, readonly [ImageSourcePropType, ImageS
   worldsGreatest: [require('../../assets/demos/worldsGreatest-0.jpg'), require('../../assets/demos/worldsGreatest-1.jpg')],
 };
 
-export const DEMO_CREDIT = 'Demo photos: free-exercise-db';
+/**
+ * Looping technique videos from Workout Free Videos
+ * (github.com/namnq/workout-free-videos, CC0 public domain). Where one exists it is
+ * shown instead of the photos.
+ */
+export const videos: Partial<Record<string, number>> = {
+  calfRaise: require('../../assets/videos/calfRaise.mp4'),
+  chestSupportedRow: require('../../assets/videos/chestSupportedRow.mp4'),
+  deadBug: require('../../assets/videos/deadBug.mp4'),
+  deepSquatHold: require('../../assets/videos/deepSquatHold.mp4'),
+  farmersCarry: require('../../assets/videos/farmersCarry.mp4'),
+  flatDbPress: require('../../assets/videos/flatDbPress.mp4'),
+  gobletSquat: require('../../assets/videos/gobletSquat.mp4'),
+  hip9090: require('../../assets/videos/hip9090.mp4'),
+  hipThrust: require('../../assets/videos/hipThrust.mp4'),
+  lateralRaise: require('../../assets/videos/lateralRaise.mp4'),
+  oneArmRow: require('../../assets/videos/oneArmRow.mp4'),
+  pushUp: require('../../assets/videos/pushUp.mp4'),
+  rdl: require('../../assets/videos/rdl.mp4'),
+  rearDeltFly: require('../../assets/videos/rearDeltFly.mp4'),
+};
+
+export const DEMO_CREDIT = 'Demos: Workout Free Videos and free-exercise-db';

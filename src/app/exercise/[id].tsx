@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ExerciseDemo } from '../../components/ExerciseDemo';
-import { DEMO_CREDIT, demos } from '../../data/demos';
+import { DEMO_CREDIT, demos, videos } from '../../data/demos';
 import { exercises } from '../../data/exercises';
 import { exerciseHistory, type ExerciseHistoryPoint } from '../../db/history';
 import { getProgress, type Progress } from '../../db/settings';
@@ -41,7 +41,7 @@ export default function ExerciseScreen() {
         </Pressable>
         <Text style={styles.title}>{ex.name}</Text>
 
-        {demos[ex.id] && (
+        {(demos[ex.id] || videos[ex.id]) && (
           <View style={{ gap: 6 }}>
             <ExerciseDemo exerciseId={ex.id} height={230} />
             <Text style={styles.dim}>{DEMO_CREDIT}</Text>

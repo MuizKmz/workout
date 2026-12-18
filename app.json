@@ -33,7 +33,8 @@
             "./assets/fonts/ReggaeOne-Regular.ttf"
           ]
         }
-      ]
+      ],
+      "expo-video"
     ]
   }
 }
