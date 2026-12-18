@@ -43,7 +43,7 @@ export default function ExerciseScreen() {
 
         {(demos[ex.id] || videos[ex.id]) && (
           <View style={{ gap: 6 }}>
-            <ExerciseDemo exerciseId={ex.id} height={230} />
+            <ExerciseDemo exerciseId={ex.id} height={260} />
             <Text style={styles.dim}>{DEMO_CREDIT}</Text>
           </View>
         )}
