@@ -14,6 +14,8 @@ export const workouts: Record<WorkoutId, Workout> = {
       { exerciseId: 'seatedShoulderPress', sets: 3, target: '8–12', restSec: 90, mainPriority: 3 },
       { exerciseId: 'rearDeltFly', sets: 2, target: '12–15', restSec: 60 },
       { exerciseId: 'deadBug', sets: 2, target: '10 each side', restSec: 45 },
+      { exerciseId: 'hammerCurl', sets: 2, target: '10–12', restSec: 45 },
+      { exerciseId: 'overheadTricepsExt', sets: 2, target: '10–12', restSec: 45 },
     ],
   },
   lowerA: {
@@ -39,6 +41,8 @@ export const workouts: Record<WorkoutId, Workout> = {
       { exerciseId: 'pushUp', sets: 2, target: 'max, good form', restSec: 60 },
       { exerciseId: 'lateralRaise', sets: 2, target: '12–15', restSec: 60 },
       { exerciseId: 'sidePlank', sets: 2, target: '30 s each side', restSec: 45 },
+      { exerciseId: 'inclineDbCurl', sets: 2, target: '10–12', restSec: 45 },
+      { exerciseId: 'dbSkullCrusher', sets: 2, target: '10–12', restSec: 45 },
     ],
   },
   lowerB: {

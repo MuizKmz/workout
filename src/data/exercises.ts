@@ -3,6 +3,39 @@ import type { Exercise, ExerciseId } from '../domain/types';
 // Every exercise the app knows. Workouts refer to these by id,
 // so a cue only needs fixing in one place.
 const list: Exercise[] = [
+  // Arms: two direct moves per upper day, done last as a superset.
+  {
+    id: 'hammerCurl',
+    name: 'Hammer curl',
+    cue: 'Elbows pinned. Thumbs up.',
+    setup: 'Stand tall, DBs at your sides, palms facing in.',
+    mistake: 'Swinging the body to lift.',
+    maxKg: 20,
+  },
+  {
+    id: 'overheadTricepsExt',
+    name: 'Overhead triceps extension',
+    cue: 'Elbows point up. Lower slow.',
+    setup: 'Sit on the bench upright, one DB held overhead with both hands.',
+    mistake: 'Elbows flaring wide.',
+    maxKg: 20,
+  },
+  {
+    id: 'inclineDbCurl',
+    name: 'Incline DB curl',
+    cue: 'Arms hang back. Full stretch.',
+    setup: 'Bench at about 45°, lie back, DBs hanging straight down.',
+    mistake: 'Lifting the shoulders off the bench.',
+    maxKg: 20,
+  },
+  {
+    id: 'dbSkullCrusher',
+    name: 'DB skull crusher',
+    cue: 'Only the elbows move.',
+    setup: 'Lie flat, DBs over your chest, palms facing in.',
+    mistake: 'Letting the elbows drift toward the face.',
+    maxKg: 20,
+  },
   // Upper A
   {
     id: 'flatDbPress',
