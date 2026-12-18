@@ -3,13 +3,14 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { GlassCard, Glow } from '../components/Glass';
 import { exercises } from '../data/exercises';
 import { workouts } from '../data/workouts';
 import { recentSessionsFor } from '../db/history';
 import { getSession, setsForSession, type SetLogRow } from '../db/sessions';
 import { getProgress, saveProgress } from '../db/settings';
 import { suggest } from '../domain/ladder';
-import { colors, space, display } from '../theme/colors';
+import { colors, display, radius, space } from '../theme/colors';
 
 type Line = {
   exerciseId: string;
@@ -74,18 +75,35 @@ export default function SummaryScreen() {
   const totalSets = lines.reduce((n, l) => n + l.today.length, 0);
   const bests = lines.filter((l) => l.best).length;
 
+  const firstBest = lines.find((l) => l.best);
+
   return (
     <SafeAreaView style={styles.screen}>
+      <Glow color={colors.lime} size={460} top={-160} left={-40} opacity={0.28} />
+      <Glow color={colors.accent} size={340} top={-60} left={120} opacity={0.22} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.kicker}>{title}</Text>
-        <Text style={styles.title}>Done.</Text>
-        <Text style={styles.stats}>
-          {minutes} min · {totalSets} sets
-          {bests > 0 ? ` · ${bests} best${bests > 1 ? 's' : ''}!` : ''}
-        </Text>
+        <View style={styles.head}>
+          <Text style={styles.kicker}>{title} complete</Text>
+          <Text style={styles.title}>Done.</Text>
+        </View>
+
+        <View style={styles.stats}>
+          <Stat value={`${minutes}′`} label="time" />
+          <Stat value={String(totalSets)} label="sets" />
+          <Stat value={String(bests)} label={bests === 1 ? 'new best' : 'new bests'} />
+        </View>
+
+        {firstBest && (
+          <View style={styles.best}>
+            <Text style={styles.bestTitle}>New best!</Text>
+            <Text style={styles.bestSub}>
+              {firstBest.name} · {firstBest.today.map(fmt).join('  ')}
+            </Text>
+          </View>
+        )}
 
         {lines.map((l) => (
-          <View key={l.exerciseId} style={styles.card}>
+          <GlassCard key={l.exerciseId} style={styles.card}>
             <Text style={styles.name}>
               {l.name}
               {l.best ? <Text style={styles.bestTag}> New best!</Text> : null}
@@ -95,9 +113,9 @@ export default function SummaryScreen() {
               <Text style={styles.rowDim}>Last {l.last.map(fmt).join('  ')}</Text>
             )}
             <Text style={styles.hint}>Next time: {l.note}</Text>
-          </View>
+          </GlassCard>
         ))}
-        {lines.length === 0 && <Text style={styles.rowDim}>No sets logged. Still counts.</Text>}
+        {lines.length === 0 && <Text style={styles.empty}>No sets logged. Still counts.</Text>}
       </ScrollView>
       <Pressable style={styles.button} onPress={() => router.replace('/')}>
         <Text style={styles.buttonText}>Back to today</Text>
@@ -106,23 +124,41 @@ export default function SummaryScreen() {
   );
 }
 
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <GlassCard style={styles.stat}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </GlassCard>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, padding: space.md },
   content: { gap: space.md, paddingBottom: space.lg },
-  kicker: { color: colors.accent, fontSize: 14, fontWeight: '700', marginTop: space.lg },
-  title: { color: colors.textPrimary, fontSize: 44, ...display },
-  stats: { color: colors.textSecondary, fontSize: 16 },
-  card: { backgroundColor: colors.surface, borderRadius: 16, padding: space.md, gap: 4 },
+  head: { alignItems: 'center', marginTop: space.xl, gap: 4 },
+  kicker: { color: colors.lime, fontSize: 15, fontWeight: '700' },
+  title: { color: colors.textPrimary, fontSize: 68, lineHeight: 80, ...display },
+  stats: { flexDirection: 'row', gap: space.sm },
+  stat: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 14 },
+  statValue: { color: colors.textPrimary, fontSize: 28, ...display },
+  statLabel: { color: colors.textSecondary, fontSize: 12 },
+  best: { backgroundColor: colors.lime, borderRadius: radius.lg, padding: space.md, gap: 2 },
+  bestTitle: { color: '#0A1A04', fontSize: 17, fontWeight: '800' },
+  bestSub: { color: '#0A1A04', fontSize: 14, fontWeight: '600' },
+  card: { gap: 4 },
   name: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
   bestTag: { color: colors.success, fontSize: 13, fontWeight: '700' },
   row: { color: colors.textPrimary, fontSize: 14, fontVariant: ['tabular-nums'] },
   rowDim: { color: colors.textSecondary, fontSize: 14, fontVariant: ['tabular-nums'] },
   hint: { color: colors.accent, fontSize: 14, fontWeight: '600', marginTop: 4 },
+  empty: { color: colors.textSecondary, fontSize: 15, textAlign: 'center' },
   button: {
-    backgroundColor: colors.accent,
-    borderRadius: 16,
-    paddingVertical: 18,
+    backgroundColor: colors.textPrimary,
+    borderRadius: radius.pill,
+    height: 60,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  buttonText: { color: colors.onAccent, fontSize: 18, fontWeight: '800' },
+  buttonText: { color: colors.background, fontSize: 17, fontWeight: '800' },
 });

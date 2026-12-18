@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Glow } from '../../components/Glass';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { demos } from '../../data/demos';
@@ -13,6 +14,7 @@ const ORDER: WorkoutId[] = ['upperA', 'lowerA', 'upperB', 'lowerB', 'mobility'];
 export default function ExercisesScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <Glow color={colors.accent} size={340} top={-120} left={150} opacity={0.3} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Exercises</Text>
         <Pressable
@@ -67,10 +69,16 @@ export default function ExercisesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: space.md, gap: space.md },
-  title: { color: colors.textPrimary, fontSize: 34, ...display },
+  title: { color: colors.textPrimary, fontSize: 38, ...display },
   group: { gap: space.sm },
   groupTitle: { color: colors.accent, fontSize: 14, fontWeight: '700' },
-  card: { backgroundColor: colors.surface, borderRadius: 16, paddingHorizontal: space.md },
+  card: {
+    backgroundColor: colors.glassFill,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    borderRadius: 24,
+    paddingHorizontal: space.md,
+  },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: space.sm },
   rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outline },
   rowText: { flex: 1, gap: 2 },

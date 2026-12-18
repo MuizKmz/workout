@@ -6,6 +6,7 @@ import { Alert, BackHandler, Pressable, StyleSheet, Text, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Countdown } from '../components/Countdown';
 import { ExerciseDemo } from '../components/ExerciseDemo';
+import { GlassCard, Glow } from '../components/Glass';
 import { Stepper } from '../components/Stepper';
 import { exercises } from '../data/exercises';
 import { workouts } from '../data/workouts';
@@ -16,7 +17,7 @@ import { buildSession } from '../domain/sessionMode';
 import { buildSteps, type Step } from '../domain/steps';
 import type { SessionMode, WorkoutId } from '../domain/types';
 import { useFeedback } from '../feedback/useFeedback';
-import { colors, space, display } from '../theme/colors';
+import { colors, display, radius, space } from '../theme/colors';
 
 const RIR_OPTIONS = [0, 1, 2, 3, 4];
 
@@ -171,6 +172,13 @@ export default function PlayerScreen() {
   if (!step) return null;
   const progress = index / steps.length;
   const setEx = step.kind === 'set' ? exercises[step.item.exerciseId] : null;
+  // One soft light per kind of step: warm for warm-up, violet for rest, cyan for work.
+  const glowColor =
+    step.kind === 'warmup' || step.kind === 'cooldown'
+      ? colors.peach
+      : step.kind === 'rest'
+        ? colors.violet
+        : colors.accent;
   // During rest, preview the next exercise so you can get set up.
   const demoId =
     step.kind === 'set' || step.kind === 'timed'
@@ -181,12 +189,19 @@ export default function PlayerScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <Glow color={glowColor} size={380} top={60} left={-20} opacity={0.32} />
       <View style={styles.top}>
-        <Pressable onPress={confirmQuit} hitSlop={12}>
-          <Text style={styles.topLink}>End</Text>
+        <Pressable
+          onPress={confirmQuit}
+          hitSlop={8}
+          style={styles.roundBtn}
+          accessibilityRole="button"
+          accessibilityLabel="End workout"
+        >
+          <Text style={styles.roundBtnText}>✕</Text>
         </Pressable>
         <Text style={styles.topTitle}>{workout.name}</Text>
-        <Pressable onPress={next} hitSlop={12}>
+        <Pressable onPress={next} hitSlop={12} style={styles.skip}>
           <Text style={styles.topLink}>Skip</Text>
         </Pressable>
       </View>
@@ -195,7 +210,13 @@ export default function PlayerScreen() {
       </View>
 
       <View style={styles.body}>
-        {demoId && <ExerciseDemo key={demoId} exerciseId={demoId} height={step.kind === 'rest' ? 150 : 180} />}
+        {demoId && (
+          <ExerciseDemo
+            key={demoId}
+            exerciseId={demoId}
+            height={step.kind === 'rest' ? 150 : 180}
+          />
+        )}
         <StepHeader
           step={step}
           target={step.kind === 'set' ? targets?.[step.item.exerciseId] : undefined}
@@ -208,6 +229,8 @@ export default function PlayerScreen() {
               <Countdown
                 key={index}
                 endsAt={endsAt}
+                totalSeconds={step.seconds}
+                color={glowColor}
                 paused={pausedLeft !== null}
                 onTick={onTick}
                 onDone={onTimerDone}
@@ -233,7 +256,7 @@ export default function PlayerScreen() {
           </View>
         ) : (
           setEx && (
-            <View style={styles.logBlock}>
+            <GlassCard style={styles.logBlock}>
               <View style={styles.steppers}>
                 {!setEx.bodyweight && (
                   <Stepper
@@ -261,7 +284,7 @@ export default function PlayerScreen() {
                   </Pressable>
                 ))}
               </View>
-            </View>
+            </GlassCard>
           )
         )}
       </View>
@@ -346,29 +369,43 @@ function Header({ kicker, title, sub }: { kicker: string; title: string; sub: st
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, padding: space.md },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  roundBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.glassFill,
+    borderWidth: 1,
+    borderColor: colors.glassBorderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roundBtnText: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
+  skip: { minWidth: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
   topTitle: { color: colors.textSecondary, fontSize: 14, fontWeight: '600' },
   topLink: { color: colors.accent, fontSize: 15, fontWeight: '600' },
   progressTrack: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: colors.glassBorder,
     marginTop: space.sm,
     overflow: 'hidden',
   },
-  progressFill: { height: 4, backgroundColor: colors.accent },
+  progressFill: { height: 4, backgroundColor: colors.accent, borderRadius: 2 },
   body: { flex: 1, justifyContent: 'center', gap: space.lg },
   header: { gap: space.sm, alignItems: 'center' },
-  kicker: { color: colors.accent, fontSize: 14, fontWeight: '700' },
+  kicker: { color: colors.accent, fontSize: 14, fontWeight: '700', textAlign: 'center' },
   title: { color: colors.textPrimary, fontSize: 30, ...display, textAlign: 'center' },
   sub: { color: colors.textSecondary, fontSize: 16, textAlign: 'center' },
   timerBlock: { gap: space.md },
   timerButtons: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
   secondary: {
     paddingHorizontal: space.lg,
-    paddingVertical: space.sm,
-    borderRadius: 20,
+    height: 48,
+    justifyContent: 'center',
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.outline,
+    borderColor: colors.glassBorderStrong,
+    backgroundColor: colors.glassFill,
   },
   secondaryText: { color: colors.textPrimary, fontSize: 15, fontWeight: '600' },
   logBlock: { gap: space.md, alignItems: 'center' },
@@ -376,30 +413,38 @@ const styles = StyleSheet.create({
   rirLabel: { color: colors.textSecondary, fontSize: 13 },
   rirRow: { flexDirection: 'row', gap: space.sm },
   rirChip: {
-    width: 48,
-    height: 40,
-    borderRadius: 12,
+    width: 52,
+    height: 46,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.outline,
+    borderColor: colors.glassBorderStrong,
+    backgroundColor: colors.glassFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rirChipActive: { backgroundColor: colors.violet, borderColor: colors.violet },
-  rirText: { color: colors.textSecondary, fontSize: 16, fontWeight: '700' },
-  rirTextActive: { color: colors.textPrimary },
+  rirChipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  rirText: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
+  rirTextActive: { color: colors.accent },
   primary: {
     backgroundColor: colors.accent,
-    borderRadius: 16,
-    paddingVertical: 18,
+    borderRadius: radius.pill,
+    height: 62,
     alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: colors.accent,
+    shadowOpacity: 0.5,
+    shadowRadius: 16,
+    elevation: 8,
   },
   primaryText: { color: colors.onAccent, fontSize: 18, fontWeight: '800' },
   primaryGhost: {
-    borderRadius: 16,
-    paddingVertical: 18,
+    borderRadius: radius.pill,
+    height: 62,
     alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.outline,
+    borderColor: colors.glassBorderStrong,
+    backgroundColor: colors.glassFill,
   },
   primaryGhostText: { color: colors.textPrimary, fontSize: 18, fontWeight: '700' },
 });

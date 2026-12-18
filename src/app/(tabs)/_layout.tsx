@@ -4,7 +4,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 
-const TABS: readonly { href: '/' | '/calendar' | '/exercises' | '/settings'; label: string; Icon: LucideIcon }[] = [
+const TABS: readonly {
+  href: '/' | '/calendar' | '/exercises' | '/settings';
+  label: string;
+  Icon: LucideIcon;
+}[] = [
   { href: '/', label: 'Today', Icon: House },
   { href: '/calendar', label: 'Calendar', Icon: CalendarDays },
   { href: '/exercises', label: 'Exercises', Icon: Dumbbell },
@@ -36,7 +40,9 @@ export default function TabsLayout() {
                 accessibilityLabel={label}
                 accessibilityState={{ selected: active }}
                 hitSlop={4}
-                android_ripple={active ? undefined : { color: colors.glassBorder, borderless: true, radius: 28 }}
+                android_ripple={
+                  active ? undefined : { color: colors.glassBorder, borderless: true, radius: 28 }
+                }
               >
                 <Icon
                   size={22}

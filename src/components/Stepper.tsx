@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, space } from '../theme/colors';
+import { colors, display, space } from '../theme/colors';
 
 type Props = {
   label: string;
@@ -41,15 +41,17 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: colors.glassFill,
+    borderWidth: 1,
+    borderColor: colors.glassBorderStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
   btnText: { color: colors.textPrimary, fontSize: 26, fontWeight: '600' },
   value: {
     color: colors.textPrimary,
-    fontSize: 32,
-    fontWeight: '800',
+    fontSize: 34,
+    ...display,
     minWidth: 64,
     textAlign: 'center',
     fontVariant: ['tabular-nums'],

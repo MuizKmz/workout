@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { Glow } from '../../components/Glass';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -35,6 +36,7 @@ export default function ExerciseScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <Glow color={colors.accent} size={340} top={-120} left={150} opacity={0.3} />
       <ScrollView contentContainerStyle={styles.content}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
           <Text style={styles.back}>‹ Back</Text>
@@ -124,7 +126,14 @@ const styles = StyleSheet.create({
   content: { padding: space.md, gap: space.md },
   back: { color: colors.accent, fontSize: 16, fontWeight: '600' },
   title: { color: colors.textPrimary, fontSize: 30, ...display },
-  card: { backgroundColor: colors.surface, borderRadius: 16, padding: space.md, gap: space.sm },
+  card: {
+    backgroundColor: colors.glassFill,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    borderRadius: 24,
+    padding: space.md,
+    gap: space.sm,
+  },
   label: {
     color: colors.textSecondary,
     fontSize: 12,

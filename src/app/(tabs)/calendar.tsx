@@ -1,4 +1,5 @@
 import { useFocusEffect } from 'expo-router';
+import { Glow } from '../../components/Glass';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -76,6 +77,7 @@ export default function CalendarScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <Glow color={colors.lilac} size={340} top={-120} left={150} opacity={0.3} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Pressable onPress={() => shift(-1)} hitSlop={12}>
@@ -213,8 +215,10 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: space.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
+    backgroundColor: colors.glassFill,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    borderRadius: 24,
     padding: space.md,
     gap: space.sm,
     marginTop: space.sm,

@@ -1,4 +1,5 @@
 import { File, Paths } from 'expo-file-system';
+import { Glow } from '../../components/Glass';
 import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -106,6 +107,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <Glow color={colors.peach} size={340} top={-120} left={150} opacity={0.3} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Settings</Text>
 
@@ -199,14 +201,21 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: space.md, gap: space.sm },
-  title: { color: colors.textPrimary, fontSize: 34, ...display, marginBottom: space.sm },
+  title: { color: colors.textPrimary, fontSize: 38, ...display, marginBottom: space.sm },
   section: {
     color: colors.accent,
     fontSize: 13,
     fontWeight: '700',
     marginTop: space.md,
   },
-  card: { backgroundColor: colors.surface, borderRadius: 16, padding: space.md, gap: space.sm },
+  card: {
+    backgroundColor: colors.glassFill,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    borderRadius: 24,
+    padding: space.md,
+    gap: space.sm,
+  },
   big: { color: colors.textPrimary, fontSize: 20, fontWeight: '800' },
   dim: { color: colors.textSecondary, fontSize: 13 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
