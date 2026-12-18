@@ -15,7 +15,7 @@ import { buildSession } from '../domain/sessionMode';
 import { buildSteps, type Step } from '../domain/steps';
 import type { SessionMode, WorkoutId } from '../domain/types';
 import { useFeedback } from '../feedback/useFeedback';
-import { colors, space } from '../theme/colors';
+import { colors, space, display } from '../theme/colors';
 
 const RIR_OPTIONS = [0, 1, 2, 3, 4];
 
@@ -37,7 +37,10 @@ export default function PlayerScreen() {
   const deload = week === 5;
 
   const steps = useMemo(
-    () => buildSteps(buildSession(workout, params.mode, { week, lowEnergy })),
+    () =>
+      buildSteps(buildSession(workout, params.mode, { week, lowEnergy }), {
+        superset: params.mode !== 'full',
+      }),
     [workout, params.mode, week, lowEnergy],
   );
   const [index, setIndex] = useState(0);
@@ -145,6 +148,8 @@ export default function PlayerScreen() {
 
   function onTick(s: number) {
     if (s >= 1 && s <= 3) fx.tick();
+    // Two-sided holds: one long beep at halfway means switch sides.
+    if (step?.kind === 'timed' && step.seconds >= 120 && s === step.seconds / 2) fx.go();
   }
 
   function onTimerDone() {
@@ -296,7 +301,8 @@ function StepHeader({ step, target, deload }: { step: Step; target?: Progress; d
     }
     case 'timed': {
       const ex = exercises[step.item.exerciseId];
-      return <Header kicker={step.item.target} title={ex.name} sub={ex.cue} />;
+      const sides = step.seconds >= 120 ? ' Switch sides at the beep.' : '';
+      return <Header kicker={step.item.target} title={ex.name} sub={ex.cue + sides} />;
     }
     case 'set': {
       const ex = exercises[step.item.exerciseId];
@@ -309,7 +315,7 @@ function StepHeader({ step, target, deload }: { step: Step; target?: Progress; d
           : null;
       return (
         <Header
-          kicker={`Set ${step.setNumber} of ${step.totalSets} · ${step.item.target}${level}`}
+          kicker={`${step.superset ? 'Superset · ' : ''}Set ${step.setNumber} of ${step.totalSets} · ${step.item.target}${level}`}
           title={ex.name}
           sub={coach ? `${ex.cue}\n${coach}` : ex.cue}
         />
@@ -344,7 +350,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, justifyContent: 'center', gap: space.xl },
   header: { gap: space.sm, alignItems: 'center' },
   kicker: { color: colors.accent, fontSize: 14, fontWeight: '700' },
-  title: { color: colors.textPrimary, fontSize: 30, fontWeight: '800', textAlign: 'center' },
+  title: { color: colors.textPrimary, fontSize: 30, ...display, textAlign: 'center' },
   sub: { color: colors.textSecondary, fontSize: 16, textAlign: 'center' },
   timerBlock: { gap: space.md },
   timerButtons: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },

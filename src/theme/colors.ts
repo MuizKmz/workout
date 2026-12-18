@@ -15,3 +15,9 @@ export const colors = {
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
+
+/**
+ * Reggae One (subset to Latin, ~44 KB) is embedded at build time by the expo-font
+ * plugin, so nothing loads at runtime. Used only for big display text.
+ */
+export const display = { fontFamily: 'ReggaeOne-Regular', fontWeight: 'normal' } as const;

@@ -8,7 +8,7 @@ import { exerciseHistory, type ExerciseHistoryPoint } from '../../db/history';
 import { getProgress, type Progress } from '../../db/settings';
 import { parseKey } from '../../domain/dates';
 import { LADDER } from '../../domain/ladder';
-import { colors, space } from '../../theme/colors';
+import { colors, space, display } from '../../theme/colors';
 
 /** Exercise card: how to do it, where you are on the ladder, and your history. */
 export default function ExerciseScreen() {
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: space.md, gap: space.md },
   back: { color: colors.accent, fontSize: 16, fontWeight: '600' },
-  title: { color: colors.textPrimary, fontSize: 30, fontWeight: '800' },
+  title: { color: colors.textPrimary, fontSize: 30, ...display },
   card: { backgroundColor: colors.surface, borderRadius: 16, padding: space.md, gap: space.sm },
   label: {
     color: colors.textSecondary,

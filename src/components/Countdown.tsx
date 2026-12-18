@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { colors } from '../theme/colors';
+import { colors, display } from '../theme/colors';
 
 type Props = {
   /** Timestamp (ms) when the countdown hits zero. */
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   time: {
     color: colors.textPrimary,
     fontSize: 88,
-    fontWeight: '800',
+    ...display,
     fontVariant: ['tabular-nums'], // fixed-width digits so the timer doesn't wobble
     textAlign: 'center',
   },

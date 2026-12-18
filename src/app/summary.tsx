@@ -9,7 +9,7 @@ import { recentSessionsFor } from '../db/history';
 import { getSession, setsForSession, type SetLogRow } from '../db/sessions';
 import { getProgress, saveProgress } from '../db/settings';
 import { suggest } from '../domain/ladder';
-import { colors, space } from '../theme/colors';
+import { colors, space, display } from '../theme/colors';
 
 type Line = {
   exerciseId: string;
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, padding: space.md },
   content: { gap: space.md, paddingBottom: space.lg },
   kicker: { color: colors.accent, fontSize: 14, fontWeight: '700', marginTop: space.lg },
-  title: { color: colors.textPrimary, fontSize: 40, fontWeight: '800' },
+  title: { color: colors.textPrimary, fontSize: 44, ...display },
   stats: { color: colors.textSecondary, fontSize: 16 },
   card: { backgroundColor: colors.surface, borderRadius: 16, padding: space.md, gap: 4 },
   name: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },

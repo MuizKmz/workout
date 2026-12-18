@@ -14,7 +14,7 @@ import { buildSession, modeLabels } from '../../domain/sessionMode';
 import type { SessionMode } from '../../domain/types';
 import { useSettings } from '../../state/settings';
 import { useWeek } from '../../state/useWeek';
-import { colors, space } from '../../theme/colors';
+import { colors, space, display } from '../../theme/colors';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: space.md, gap: space.md },
   date: { color: colors.textSecondary, fontSize: 13 },
-  title: { color: colors.textPrimary, fontSize: 32, fontWeight: '800' },
+  title: { color: colors.textPrimary, fontSize: 34, ...display },
   note: { color: colors.warning, fontSize: 14 },
   deload: { backgroundColor: colors.surfaceHigh, borderRadius: 12, padding: space.sm },
   deloadText: { color: colors.warning, fontSize: 14, fontWeight: '600' },

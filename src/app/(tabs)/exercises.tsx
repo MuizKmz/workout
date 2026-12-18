@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { exercises } from '../../data/exercises';
 import { workouts } from '../../data/workouts';
 import type { WorkoutId } from '../../domain/types';
-import { colors, space } from '../../theme/colors';
+import { colors, space, display } from '../../theme/colors';
 
 const ORDER: WorkoutId[] = ['upperA', 'lowerA', 'upperB', 'lowerB', 'mobility'];
 
@@ -51,7 +51,7 @@ export default function ExercisesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: space.md, gap: space.md },
-  title: { color: colors.textPrimary, fontSize: 32, fontWeight: '800' },
+  title: { color: colors.textPrimary, fontSize: 34, ...display },
   group: { gap: space.sm },
   groupTitle: { color: colors.accent, fontSize: 14, fontWeight: '700' },
   card: { backgroundColor: colors.surface, borderRadius: 16, paddingHorizontal: space.md },

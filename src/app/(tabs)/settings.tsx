@@ -9,7 +9,7 @@ import { blockPosition } from '../../domain/block';
 import { toDateKey, weekDates } from '../../domain/dates';
 import { cancelReminders, scheduleReminders } from '../../feedback/reminders';
 import { useSettings } from '../../state/settings';
-import { colors, space } from '../../theme/colors';
+import { colors, space, display } from '../../theme/colors';
 
 function shiftTime(time: string, minutes: number): string {
   const [h, m] = time.split(':').map(Number);
@@ -199,7 +199,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: space.md, gap: space.sm },
-  title: { color: colors.textPrimary, fontSize: 32, fontWeight: '800', marginBottom: space.sm },
+  title: { color: colors.textPrimary, fontSize: 34, ...display, marginBottom: space.sm },
   section: {
     color: colors.accent,
     fontSize: 13,

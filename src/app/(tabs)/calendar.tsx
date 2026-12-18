@@ -9,7 +9,7 @@ import { doneByDate, setsOnDate } from '../../db/history';
 import { addDays, parseKey, toDateKey, weekDates } from '../../domain/dates';
 import { layoutWeek, type DayInfo } from '../../domain/schedule';
 import type { WorkoutId } from '../../domain/types';
-import { colors, space } from '../../theme/colors';
+import { colors, space, display } from '../../theme/colors';
 
 type DayLog = Awaited<ReturnType<typeof setsOnDate>>;
 
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   content: { padding: space.md, gap: space.sm },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   arrow: { color: colors.accent, fontSize: 32, paddingHorizontal: space.sm },
-  title: { color: colors.textPrimary, fontSize: 22, fontWeight: '800' },
+  title: { color: colors.textPrimary, fontSize: 22, ...display },
   row: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center', color: colors.textSecondary, fontSize: 12 },
   cell: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 10, gap: 3 },
