@@ -86,7 +86,7 @@ function PhotoDemo({ exerciseId, height, reduceMotion }: { exerciseId: string; h
         <Image
           key={i}
           source={src}
-          resizeMode="cover"
+          resizeMode="contain"
           style={[StyleSheet.absoluteFill, { opacity: frame === i ? 1 : 0 }]}
         />
       ))}
